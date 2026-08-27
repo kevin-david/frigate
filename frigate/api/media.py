@@ -484,6 +484,11 @@ async def recording_clip(
             | ((start_ts > Recordings.start_time) & (end_ts < Recordings.end_time))
         )
         .where(Recordings.camera == camera_name)
+        # Segments never exceed MAX_SEGMENT_DURATION, so any row matching the
+        # clauses above must start within that window of start_ts. Stating it
+        # explicitly lets SQLite use the (camera, start_time) index instead of
+        # scanning every row for the camera.
+        .where(Recordings.start_time.between(start_ts - MAX_SEGMENT_DURATION, end_ts))
         .order_by(Recordings.start_time.asc())
     )
 
@@ -580,6 +585,11 @@ async def vod_ts(
             | ((start_ts > Recordings.start_time) & (end_ts < Recordings.end_time))
         )
         .where(Recordings.camera == camera_name)
+        # Segments never exceed MAX_SEGMENT_DURATION, so any row matching the
+        # clauses above must start within that window of start_ts. Stating it
+        # explicitly lets SQLite use the (camera, start_time) index instead of
+        # scanning every row for the camera.
+        .where(Recordings.start_time.between(start_ts - MAX_SEGMENT_DURATION, end_ts))
         .order_by(Recordings.start_time.asc())
         .iterator()
     )
